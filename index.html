@@ -1309,11 +1309,10 @@ function renderMe(){
     + '<div><div class="bold">词库管理</div><div class="tiny muted">' + S.units.length + ' 个单元 · ' + allWords().length + ' 个词条 · 可增删改、可加下学期</div></div>'
     + '<div style="font-size:20px;color:#c6ccd6">›</div></div></div>';
 
-  html += '<details><summary>使用说明（手机 / QQ 传文件）</summary><div class="body">'
-    + '<p><b>安卓：</b>QQ 里点开这个文件 → 右上角「…」→ 用其他应用打开 → 选 Chrome / QQ 浏览器 / Edge。打开后在浏览器菜单里选「添加到主屏幕」，以后从桌面图标进，不用再找文件。</p>'
-    + '<p><b>iPhone：</b>QQ 里点开文件 → 右上角「…」→ 用其他应用打开 → 存储到「文件」App。然后在「文件」里长按这个 html → 共享 → 用 Safari 打开。Safari 里点分享 → 添加到主屏幕。</p>'
-    + '<p><b>注意：</b>QQ 内置浏览器里打开虽然能看，但进度可能存不住，也不方便加桌面。请务必用系统浏览器打开。</p>'
-    + '<p><b>不行就被拦截？</b>如果点开是纯文本，说明 QQ 用了文本预览。先「保存到手机」，再用文件管理器找到它，选浏览器打开。</p>'
+  html += '<details><summary>使用说明（在线版 / 手机）</summary><div class="body">'
+    + '<p><b>在线版（推荐）：</b>把链接 <code>fishquito.github.io/english-study</code> 发到 QQ，直接点开就能用，不用「用其他应用打开」。手机浏览器菜单里选「添加到主屏幕」，以后从桌面图标进。</p>'
+    + '<p><b>离线文件版：</b>安卓直接点文件 → 用 Chrome / Edge 打开 → 添加到主屏幕。iPhone 先在 QQ 里「存储到文件」，再用 Safari 打开。</p>'
+    + '<p><b>两版进度分开存。</b>在旧版里点「复制备份文本」，到新版里「粘贴文本导入」就能接上。同一个链接只用同一种浏览器打开，换浏览器前先备份。</p>'
     + '</div></details>';
 
   html += '<details><summary>每天怎么用（三件事）</summary><div class="body">'
