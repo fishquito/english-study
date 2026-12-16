@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<title>高一英语 · 背词精读</title>
+<title>高一英语 · 背词阅读</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -184,7 +184,7 @@ code{background:#eef1f6;padding:1px 5px;border-radius:5px;font-size:13px}
   <nav>
     <button data-go="today" class="on"><span class="ic">◉</span>今日</button>
     <button data-go="words"><span class="ic">▤</span>背词</button>
-    <button data-go="reading"><span class="ic">▥</span>精读</button>
+    <button data-go="reading"><span class="ic">▥</span>阅读</button>
     <button data-go="notebook"><span class="ic">✎</span>本子</button>
     <button data-go="me"><span class="ic">☰</span>我的</button>
   </nav>
@@ -551,51 +551,324 @@ var SEED_UNITS = [
 ];
 
 /* ============================================================
-   2. 内置精读材料
-   类型：passage（短文精读）/ long（长难句拆解）
-   说明：短文为本工具自编，严格使用对应单元词汇 + 已学语法，
-        不冒充真题。长难句为自编例句，用于练习拆句方法。
+   2. 内置阅读文章库
+   共 18 篇，顺序即阅读顺序。读完一篇解锁下一篇。
+   每篇：id / title / zh / tags / paragraphs / gloss / think
    ============================================================ */
-var SEED_PASSAGES = [
+var ARTICLES = [
 {
-  id:'p-welcome', type:'passage', unit:'welcome',
-  title:'自编 · 第一天的校园',
-  note:'对应 Welcome Unit。覆盖 anxious / campus / confused / impression / concentrate / look forward to / confident 等词。',
-  sents:[
-    {s:'On my first day at senior high school, I felt both anxious and excited.', n:'both ... and ... 连接两个并列成分，作 felt 的表语。at senior high school 是地点状语。'},
-    {s:'The campus was much larger than my junior high school, and I had no idea where the lecture halls were.', n:'and 连接两个并列分句。where the lecture halls were 是同位语从句，说明 idea 的具体内容。'},
-    {s:'A senior student noticed that I looked confused and came over to help.', n:'noticed 后接 that 宾语从句。looked confused 中 confused 是表语，表示状态，不是被动。'},
-    {s:'She introduced herself and showed me around, which made a good impression on me.', n:'which 引导非限制性定语从句，指代前面"她自我介绍并带我参观"这一整件事。make an impression on sb 是固定搭配。'},
-    {s:'She told me that the key to a good start is to concentrate on what you are doing and to look forward to each new day.', n:'that 引导宾语从句。从句里 is 后面是两个并列的不定式作表语：to concentrate on ... 和 to look forward to ...。what you are doing 是宾语从句作介词 on 的宾语。'},
-    {s:'"What if I get lost again?" she laughed.', n:'What if ...? 是省略句，完整说法是 What should I do if I get lost again? 注意 get lost 是系表结构表被动意义。'},
-    {s:'At last, I found my classroom and felt confident that I could improve.', n:'felt confident that ... 中 that 从句说明 confident 的具体内容，这类形容词后的 that 从句相当于宾语从句。'}
-  ]
+  id:'a01', title:'A New Chapter', zh:'新的篇章', tags:['校园生活'],
+  paragraphs:[
+    "On the first morning of senior high school, I felt anxious. The campus was much larger than I had imagined, and I could not find my classroom. A boy in my class noticed my worried face. He introduced himself and offered to explore the building with me.",
+    "During the first lesson, the teacher asked us to introduce ourselves. Everyone else seemed confident, while I spoke in a low voice. But nobody laughed. My deskmate simply smiled and said, “It's my first time too.”",
+    "By the end of the week, I had made two good friends. I also learned something important: everyone feels a little awkward at a new beginning. The best way to make a good impression is not to be perfect, but to be friendly and curious.",
+    "Now, when I walk past the lecture hall, I no longer feel nervous. I look forward to each new day. A small step today, I believe, will lead to a big advance tomorrow."
+  ],
+  gloss:[
+    {en:'deskmate', cn:'同桌'},
+    {en:'in a low voice', cn:'小声地；低声地'},
+    {en:'no longer', cn:'不再'},
+    {en:'lead to', cn:'通向；导致'}
+  ],
+  think:'你升入高中的第一周，有没有过类似的 “awkward” 时刻？试着用两三句英文说一说。'
 },
 {
-  id:'p-u1', type:'passage', unit:'u1',
-  title:'自编 · 新生的计划',
-  note:'对应 Unit 1。覆盖 freshman / sign up / extra-curricular / confused / schedule / recommend / obviously / quit / responsible / addicted / youth / challenge 等词。',
-  sents:[
-    {s:'Li Hua is a freshman who has just signed up for an extra-curricular course.', n:'who 引导定语从句修饰 freshman。has just signed up 是现在完成时。sign up for 是短语动词，宾语是 a course。'},
-    {s:'At first he felt confused about his schedule, because he had to focus on both his schoolwork and his new hobby.', n:'because 引导原因状语从句。had to 是过去时的必须。both ... and ... 并列 his schoolwork 和 his new hobby。'},
-    {s:'His teacher recommended that he should make a clear plan and stick to it.', n:'recommend 后的宾语从句用虚拟语气 (should) do，should 可以省略。stick to it 中的 it 指代 plan。'},
-    {s:'Obviously, it is not easy to quit old habits, but he is responsible for his own choices.', n:'it 是形式主语，真正的主语是 to quit old habits。but 连接两个并列分句。be responsible for 是固定搭配。'},
-    {s:'Whenever he feels addicted to his phone, he reminds himself that youth is a short adventure and that every minute counts.', n:'Whenever 引导时间状语从句，等于 every time。reminds 后面接两个并列的 that 宾语从句，第二个 that 不能省。'}
-  ]
+  id:'a02', title:'Why Teenagers Stay Up Late', zh:'青少年为什么爱熬夜', tags:['青少年','科学'],
+  paragraphs:[
+    "Many teenagers stay up late, even when they are tired. Is it laziness? Scientists say no. During puberty, the body's internal clock shifts. It tells the brain to feel awake later at night and sleepy later in the morning.",
+    "Phones make the problem worse. Bright screens fool the brain into thinking it is still daytime. One more video easily turns into one more hour.",
+    "The cost is real. Teenagers need about eight to ten hours of sleep. Without enough sleep, they find it harder to concentrate, remember and control their moods.",
+    "The fix is simple but not easy. Put the phone away an hour before bed, keep a fixed sleep time, and let morning light into your room. Your body clock likes regular habits."
+  ],
+  gloss:[
+    {en:'puberty', cn:'青春期'},
+    {en:'internal clock', cn:'生物钟；体内时钟'},
+    {en:'mood', cn:'情绪；心情'},
+    {en:'fixed', cn:'固定的'},
+    {en:'regular', cn:'有规律的'}
+  ],
+  think:'你觉得自己是“夜猫子”吗？文章里哪个建议你愿意今晚就试一试？'
 },
 {
-  id:'p-long', type:'long', unit:'',
-  title:'长难句拆解 · 5 句',
-  note:'拆句四步：① 找谓语动词 ② 划出连词和关系词 ③ 剩下的就是主干 ④ 再看修饰成分挂在哪里。',
-  sents:[
-    {s:'What impressed me most was the way the senior students helped the newcomers who had just arrived on campus.', n:'① 谓语：was。② What impressed me most 是主语从句，作全句主语。③ was 后面 the way ... 是表语。④ the senior students helped the newcomers 是定语从句修饰 the way（省略了 that / in which）。⑤ who had just arrived on campus 是定语从句修饰 the newcomers。主干：What impressed me most was the way.'},
-    {s:'Although he had been warned about the difficulty of the exam, he did not lose heart and kept working out every day.', n:'① Although 引导让步状语从句，had been warned 是过去完成时的被动。② 主句主语 he，并列谓语 did not lose heart 和 kept working out。③ working out 是动名词作 kept 的宾语。'},
-    {s:'The moment the bell rang, the students who had been practising for months rushed to the stadium.', n:'① The moment 引导时间状语从句，相当于 as soon as。② who had been practising for months 是定语从句修饰 the students。③ 主句 the students rushed to the stadium，rushed 是谓语。'},
-    {s:'It is not the medals but the determination that makes an athlete a real champion.', n:'① 这是强调句 It is ... that ...。② 被强调的部分是 not the medals but the determination（不是……而是……）。③ makes an athlete a real champion 是 make + 宾语 + 宾补。注意谓语用 makes，因为靠近的主语 the determination 是单数。'},
-    {s:'Having been trapped in the ruins for two days, the boy was finally rescued by the soldiers who had been searching for survivors.', n:'① Having been trapped ... 是现在分词完成式的被动形式，作时间状语，表示"被困"发生在"被救"之前。② 主句 the boy was finally rescued，是一般过去时的被动。③ who had been searching for survivors 是定语从句修饰 the soldiers。④ 全句没有并列连词，所以只有一个主句。'}
-  ]
+  id:'a03', title:'Why Is a Marathon 42.195 Kilometres?', zh:'马拉松为什么是 42.195 公里', tags:['运动','历史'],
+  paragraphs:[
+    "The marathon has a strange number: 42.195 kilometres. Most people think it comes from a Greek legend. In the story, a soldier ran from Marathon to Athens to announce a great victory, and then fell down dead. But that story is only half the answer.",
+    "The first modern marathon, at the 1896 Olympic Games, was about 40 kilometres. The distance changed several times after that.",
+    "The number we use today came from London in 1908. The race was planned to start at Windsor Castle and finish in front of the royal box. That route measured exactly 26 miles and 385 yards — 42.195 kilometres.",
+    "In 1921 the International Athletics Federation made this the official distance. So the next time you see a marathon, remember: it is a legend plus a little British planning."
+  ],
+  gloss:[
+    {en:'legend', cn:'传说'},
+    {en:'victory', cn:'胜利'},
+    {en:'announce', cn:'宣布'},
+    {en:'route', cn:'路线'},
+    {en:'official', cn:'官方的；正式的'}
+  ],
+  think:'你有没有想过马拉松的距离是怎么定下来的？读完这篇，你记住了哪个细节？'
+},
+{
+  id:'a04', title:"The 24 Solar Terms", zh:'二十四节气', tags:['传统文化'],
+  paragraphs:[
+    "Every year, Chinese people eat dumplings at the Beginning of Winter and watermelon at the Beginning of Summer. Behind these habits is a calendar: the 24 solar terms.",
+    "The system was worked out long ago in the Yellow River basin. It divides the sun's yearly path into 24 parts, about 15 days each. The names describe weather, plants and animals — Frost's Descent, Awakening of Insects, Grain in Ear.",
+    "For thousands of years, farmers have used the terms to decide when to plant and harvest. The calendar was never a religious rule; it was practical knowledge tested by experience.",
+    "In 2016 the UN added the 24 solar terms to its list of intangible cultural heritage. Today they live on in food, festivals and ordinary conversation. It may be China's oldest and most useful “calendar app”."
+  ],
+  gloss:[
+    {en:'solar term', cn:'节气'},
+    {en:'basin', cn:'流域；盆地'},
+    {en:'harvest', cn:'收获'},
+    {en:'intangible cultural heritage', cn:'非物质文化遗产'},
+    {en:'Frost\'s Descent', cn:'霜降'},
+    {en:'Awakening of Insects', cn:'惊蛰'}
+  ],
+  think:'你的家乡在某个节气有什么特别的饮食习惯吗？'
+},
+{
+  id:'a05', title:'Why Is English Spelling So Strange?', zh:'英语拼写为什么这么不讲道理', tags:['语言','历史'],
+  paragraphs:[
+    "English seems to enjoy breaking its own rules. The letters “ough” can be read in at least six different ways: though, thought, tough, through, bough and cough. Why?",
+    "Part of the answer is history. In 1066 the Normans brought French into England, and thousands of French words entered English. Later, writers borrowed from Latin and Greek too. Each language came with its own spelling habits.",
+    "Then, between about 1400 and 1700, English speakers changed the way they pronounced many vowels — but the spelling often stayed the same. Printing arrived in the 1470s and fixed forms that no longer matched the sound. That is why we write “knife” with a “k” we never say.",
+    "So English spelling is not random; it is a record of the people who shaped the language. The practical lesson: learn words as whole pictures, not letter by letter."
+  ],
+  gloss:[
+    {en:'vowel', cn:'元音'},
+    {en:'pronounce', cn:'发音'},
+    {en:'printing', cn:'印刷术'},
+    {en:'random', cn:'随机的；无规律的'},
+    {en:'shape', cn:'塑造；影响'}
+  ],
+  think:'英语里还有哪些你觉得“不讲道理”的拼写？试着举两三个例子。'
+},
+{
+  id:'a06', title:'Machu Picchu: The City Above the Clouds', zh:'马丘比丘：云上的城市', tags:['旅行','世界文化'],
+  paragraphs:[
+    "High in the Andes of Peru, about 2,430 metres above sea level, stands the city of Machu Picchu. Its name means “Old Mountain” in the Inca language, Quechua.",
+    "The Incas built it in the 15th century. They cut huge stones so carefully that no mortar was needed; a knife cannot fit between some of the walls. On the steep slopes they built terraces for farming. They also dug channels to bring water to the city.",
+    "For reasons still debated, the city was left in the 16th century. The outside world did not know it existed until 1911, when the American historian Hiram Bingham was led there by local farmers.",
+    "Today Machu Picchu is a UNESCO World Heritage Site and one of the most visited places in South America. It is a reminder that people can build beautifully without iron or cement."
+  ],
+  gloss:[
+    {en:'stone', cn:'石头'},
+    {en:'mortar', cn:'灰浆；砂浆'},
+    {en:'terrace', cn:'梯田'},
+    {en:'steep', cn:'陡峭的'},
+    {en:'channel', cn:'水道；水渠'},
+    {en:'historian', cn:'历史学家'}
+  ],
+  think:'如果有机会，你最想去世界上的哪一个古迹？为什么是它？'
+},
+{
+  id:'a07', title:'The Few Seconds That Save Lives', zh:'挽救生命的几秒钟', tags:['自然灾害','科学'],
+  paragraphs:[
+    "When an earthquake starts, it sends out several kinds of waves. The first, called P waves, travel fast but shake weakly. The slower S waves are the dangerous ones that knock down buildings.",
+    "That gap — often only a few seconds — is enough for modern computers to send an early warning. Sensors near the centre catch the P wave, and a signal runs faster than the S wave can.",
+    "In those seconds, trains slow down, elevators open at the nearest floor, and people can drop, cover and hold on. Japan has used such warnings for decades, and China now has its own system.",
+    "An early warning does not tell us that an earthquake will happen. It tells us that it has already begun somewhere. A few seconds of warning can still make the difference between life and death."
+  ],
+  gloss:[
+    {en:'wave', cn:'波'},
+    {en:'sensor', cn:'传感器'},
+    {en:'signal', cn:'信号'},
+    {en:'elevator', cn:'电梯'},
+    {en:'decade', cn:'十年'}
+  ],
+  think:'地震预警只有几秒，你觉得这几秒还能用来做什么？'
+},
+{
+  id:'a08', title:'Why “China” Means Porcelain', zh:'为什么 china 也是瓷器', tags:['传统文化'],
+  paragraphs:[
+    "In English, the word “china” (with a small c) means porcelain. The country and the fine white clay share one name.",
+    "By the Tang dynasty, Chinese potters were making true porcelain. They used a special clay called kaolin and fired it at very high temperatures. The result was white, hard, and able to ring like a bell.",
+    "Chinese porcelain travelled west along the Silk Road and, later, by sea. Princes and kings prized it. In the 16th century, sailors from Europe began bringing it home by ship, and a fashion began.",
+    "The town of Jingdezhen in Jiangxi has made porcelain for over 1,700 years and is called the “porcelain capital”. So when a European table is laid with “china”, part of China is there."
+  ],
+  gloss:[
+    {en:'porcelain', cn:'瓷器'},
+    {en:'clay', cn:'黏土'},
+    {en:'dynasty', cn:'朝代'},
+    {en:'fire', cn:'烧制（fire 的过去式 fired）'},
+    {en:'prize', cn:'珍视；珍重'},
+    {en:'capital', cn:'之都；首都'}
+  ],
+  think:'你还知道哪些英文单词来自中文？试着说出一两个。'
+},
+{
+  id:'a09', title:"What Happens When You Don't Sleep", zh:'不睡觉会发生什么', tags:['科学','健康'],
+  paragraphs:[
+    "Stay awake for 24 hours and your brain starts to play tricks. Attention breaks into pieces. You may not notice a red light, or you may read the same line three times.",
+    "Studies show that sleep-deprived people make slower decisions and take more risks. Mood is hit too: small problems feel bigger. The body loses control of blood sugar and appetite.",
+    "Worse still, missing sleep does not just make you tired. Sleep is when the brain sorts today's memories and clears waste. Too little sleep, night after night, weakens learning and the immune system.",
+    "Can you catch up at the weekend? Only partly. A long lie-in helps, but it can confuse the body clock again. There is no real replacement for regular sleep — the cheapest medicine we have."
+  ],
+  gloss:[
+    {en:'attention', cn:'注意力'},
+    {en:'sleep-deprived', cn:'睡眠不足的'},
+    {en:'appetite', cn:'食欲'},
+    {en:'immune system', cn:'免疫系统'},
+    {en:'lie-in', cn:'睡懒觉'}
+  ],
+  think:'你通常几点睡？睡前做的最后一件事是什么？'
+},
+{
+  id:'a10', title:'Yuan Longping: The Man Who Fed a Billion People', zh:'袁隆平：喂饱十亿人的科学家', tags:['人物','科学'],
+  paragraphs:[
+    "In the 1960s, China was facing a serious food problem. A young teacher in Hunan, Yuan Longping, began to wonder whether rice could be made to yield more.",
+    "Experts of the day believed that rice plants could not be crossed. Yuan proved them wrong. In 1960 he found a wild rice plant whose male parts were sterile. After years of searching he found similar wild plants, and in 1973 his team produced the first high-yield “three-line” hybrid rice.",
+    "Average yields rose by 20 percent or more. The new rice spread across China and, in time, to Asia, Africa and the Americas. Today it feeds hundreds of millions of people.",
+    "Yuan Longping died in May 2021, at the age of 91. He once said that his dream was to sit in the shade of rice plants as tall as sorghum. To him, that was not really a joke."
+  ],
+  gloss:[
+    {en:'yield', cn:'产量；产出'},
+    {en:'hybrid', cn:'杂交的；杂交品种'},
+    {en:'sterile', cn:'不育的'},
+    {en:'average', cn:'平均的'},
+    {en:'sorghum', cn:'高粱'}
+  ],
+  think:'读完这篇，你觉得袁隆平身上最打动你的是什么？'
+},
+{
+  id:'a11', title:'The Colours on a Peking Opera Face', zh:'京剧脸谱上的颜色', tags:['传统文化'],
+  paragraphs:[
+    "Watch a Peking opera and you will see faces painted in strong colours. This art is called lianpu. It is not just decoration: the colours tell you at once what kind of person a character is.",
+    "Red usually means loyalty and courage. Guan Yu, the famous general, wears red. White stands for cleverness and treachery — Cao Cao is the classic white face. Black promises honesty and force: Bao Zheng, the just judge, wears black.",
+    "Other colours are less common. Blue and green suggest brave, wild heroes. Gold and silver are for gods and spirits. The shapes matter too: a calm, loyal man has softer lines; a wicked or violent one gets sharp patterns.",
+    "Actors spend hours before a show painting their faces. The design belongs to the role, not the actor. In this way, stories hundreds of years old look the same — and still surprise us."
+  ],
+  gloss:[
+    {en:'lianpu', cn:'脸谱（汉语拼音）'},
+    {en:'loyalty', cn:'忠诚'},
+    {en:'treachery', cn:'奸诈；背叛'},
+    {en:'character', cn:'角色；人物'},
+    {en:'pattern', cn:'图案；花纹'},
+    {en:'wicked', cn:'邪恶的'}
+  ],
+  think:'脸谱用颜色来象征性格——你还能想到中国文化里其他“用颜色说话”的例子吗？'
+},
+{
+  id:'a12', title:'How People Say Hello Around the World', zh:'世界各地的人怎么打招呼', tags:['世界文化'],
+  paragraphs:[
+    "A handshake is the most common greeting in the world. Yet even this small action has its own rules. In some countries you shake firmly; in others a light touch is polite.",
+    "In Japan people bow. The deeper the bow, the more respect it shows. In India people press their palms together and say “Namaste”.",
+    "In New Zealand, Maori people greet each other by pressing noses and foreheads together — this is called the hongi. In many Latin American countries, friends kiss each other on the cheek.",
+    "There is no single right way to greet. But every culture has one thing in common: a greeting says “I see you, and I am glad you are here.”"
+  ],
+  gloss:[
+    {en:'greeting', cn:'问候；招呼'},
+    {en:'firmly', cn:'有力地；坚定地'},
+    {en:'respect', cn:'尊重'},
+    {en:'palm', cn:'手掌'},
+    {en:'forehead', cn:'额头'},
+    {en:'cheek', cn:'脸颊'}
+  ],
+  think:'你第一次见到外国人（或在视频里看到）时，最不习惯的问候方式是什么？'
+},
+{
+  id:'a13', title:'Why Do Cats Purr?', zh:'猫为什么会打呼噜', tags:['科学','动物'],
+  paragraphs:[
+    "Cats purr when they are happy: on your lap, in the warm sun, at dinner time. But cats also purr at the vet, when they are frightened. So what does purring mean?",
+    "A purr is a vibration. It starts at about 25 times a second and goes up to 150. Kittens can purr within a few days of birth, before their eyes are open. The vibration helps their mother find them.",
+    "Some scientists think the vibration may also help cats heal. At 25 to 50 times a second, it is close to the range used in treatments for bone and muscle. It could be a kind of self-repair.",
+    "Nobody knows for sure. The safest answer is that purring does several jobs at once: it keeps a cat calm and may help its body. Either way, a purring cat is hard to push away."
+  ],
+  gloss:[
+    {en:'purr', cn:'（猫）发呼噜声'},
+    {en:'vibration', cn:'振动'},
+    {en:'kitten', cn:'小猫'},
+    {en:'heal', cn:'治愈；愈合'},
+    {en:'muscle', cn:'肌肉'}
+  ],
+  think:'你观察过猫在什么时候会打呼噜吗？它和文章里说的一样吗？'
+},
+{
+  id:'a14', title:'Paper-Cutting: A Picture in Red', zh:'剪纸：一张红纸里的画', tags:['传统文化'],
+  paragraphs:[
+    "With one pair of scissors and a small piece of red paper, an old woman can cut a fish, a flower or a smiling baby within minutes. This is Chinese paper-cutting, an art more than 1,500 years old.",
+    "The first paper-cuts were probably used in religious ceremonies. Later they became a popular decoration for festivals. People pasted them on windows in spring to welcome the New Year. Red is chosen because it is the colour of good luck.",
+    "Every picture carries a wish. A fish sounds like “surplus” (余) in Chinese, so it means “may you always have more than you need”. Bats and peaches stand for happiness and long life.",
+    "In 2009, Chinese paper-cutting was added to UNESCO's list of intangible heritage. Yet the oldest designs live not in museums but in village windows, where a pair of busy hands keeps cutting."
+  ],
+  gloss:[
+    {en:'scissors', cn:'剪刀'},
+    {en:'ceremony', cn:'仪式'},
+    {en:'decoration', cn:'装饰'},
+    {en:'surplus', cn:'盈余；剩余'},
+    {en:'peach', cn:'桃子'}
+  ],
+  think:'你见过窗花或剪纸吗？试着用一句英文说出它的寓意。'
+},
+{
+  id:'a15', title:'Su Bingtian and the 9.83', zh:'苏炳添和 9 秒 83', tags:['运动','人物'],
+  paragraphs:[
+    "On 1 August 2021, on a red track in Tokyo, a 31-year-old Chinese sprinter ran the 100 metres in 9.83 seconds. It was a new Asian record. Su Bingtian had become the first Chinese man to reach an Olympic 100m final.",
+    "The road there was not smooth. Born in Guangdong in 1989, Su was tall and thin. He was slower than many runners when he was young. In his late twenties a serious injury almost ended his career.",
+    "He changed his training. With his coach, he studied science: how the foot hits the ground, and how the first 30 metres decide the race. “Running is not just hard work,” he said. “It is also knowledge.”",
+    "At 32 he is still fast, but he says the biggest victory is not the number. It is showing young Chinese athletes that a schoolboy who works hard can stand at the start line of an Olympic final."
+  ],
+  gloss:[
+    {en:'sprinter', cn:'短跑运动员'},
+    {en:'track', cn:'跑道'},
+    {en:'record', cn:'纪录'},
+    {en:'injury', cn:'受伤；损伤'},
+    {en:'career', cn:'运动生涯；职业'},
+    {en:'start line', cn:'起跑线'}
+  ],
+  think:'你跑过 100 米吗？大概多少秒？和 9.83 比一比。'
+},
+{
+  id:'a16', title:'Emoji: A New Language?', zh:'表情符号：一种新语言？', tags:['语言','科技'],
+  paragraphs:[
+    "In 1999 a Japanese designer, Shigetaka Kurita, drew 176 tiny pictures for a mobile phone. They were meant to show weather, food and mood in one simple image. Today we call them emoji.",
+    "Now there are more than 3,000 emoji, and they are managed by a global body called Unicode. Anyone can send a 😂 to a friend — and need not speak a word of the sender's language.",
+    "Some people worry that emoji are destroying the written word. Others disagree. Emoji cannot express everything a sentence can; they work best as a kind of gesture, adding feeling to what we already write.",
+    "In 2015 Oxford Dictionaries chose 😂 as its “word of the year”. It was not really a word. But it showed something true: language changes shape — and people like to play with it."
+  ],
+  gloss:[
+    {en:'emoji', cn:'表情符号'},
+    {en:'designer', cn:'设计师'},
+    {en:'gesture', cn:'手势；姿态'},
+    {en:'express', cn:'表达'}
+  ],
+  think:'你最常用哪个 emoji？它想表达什么？'
+},
+{
+  id:'a17', title:'The Story of Chopsticks', zh:'筷子的故事', tags:['传统文化'],
+  paragraphs:[
+    "More than 3,000 years ago, people in China were already using a pair of thin sticks to eat. Chopsticks were simple: two pieces of bamboo or wood, a few centimetres long.",
+    "Why two? One stick stays still, while the other moves. Together they can pick up a pea without touching it. Chinese cooks also learned to cut food into small pieces before serving, so no knife is needed at the table.",
+    "There are rules too. Never stand chopsticks upright in a bowl of rice — that looks like incense at a funeral. Do not point with them. And do not tap your bowl with them; only beggars used to do that.",
+    "Today chopsticks are used by about one-third of the world's people. A pair of sticks is cheap, light and easy to hold. Yet it carries a whole history, bite by bite."
+  ],
+  gloss:[
+    {en:'chopsticks', cn:'筷子'},
+    {en:'bamboo', cn:'竹子'},
+    {en:'pea', cn:'豌豆'},
+    {en:'upright', cn:'竖直地'},
+    {en:'incense', cn:'香（祭祀用）'},
+    {en:'funeral', cn:'葬礼'}
+  ],
+  think:'你家里用筷子有哪些规矩？你知道这些规矩是从哪来的吗？'
+},
+{
+  id:'a18', title:'Why the Sky Is Blue', zh:'天空为什么是蓝的', tags:['科学'],
+  paragraphs:[
+    "On a clear day the sky is blue. At sunset it turns orange and pink. Why?",
+    "Sunlight looks white, but it is a mix of many colours. When it enters the air, it hits tiny gas molecules. The molecules scatter blue light much more strongly than red light. This is called Rayleigh scattering.",
+    "So when you look up, blue light from the sun has been scattered in every direction — a little of it is coming to your eyes from all over the sky. The other colours pass straight through.",
+    "At sunset the light travels through a much thicker layer of air. Most of the blue is scattered away before it reaches you, and the reds and oranges remain. It is the same sun, seen through more of our atmosphere."
+  ],
+  gloss:[
+    {en:'scatter', cn:'散射；散开'},
+    {en:'molecule', cn:'分子'},
+    {en:'direction', cn:'方向'},
+    {en:'layer', cn:'层'},
+    {en:'atmosphere', cn:'大气层'}
+  ],
+  think:'学了这篇，你能用一句英文解释“天空为什么是蓝的”吗？'
 }
 ];
+
 
 /* ============================================================
    3. 工具函数
@@ -664,7 +937,7 @@ function defaultState(){
     units: units,
     srs: {},                 // key -> {s:stage, d:到期日, intro:首次日期, w:错次, r:对次}
     notebook: [],            // {id,type:'word'|'mistake',en,cn,pos,note,ts}
-    passages: JSON.parse(JSON.stringify(SEED_PASSAGES)),
+    read: {},                 // 已读文章 id -> 读完日期
     settings: { newPerDay: 30 },
     stats: { days:{}, lastOpen:null },
     seenIntro: false,
@@ -683,7 +956,6 @@ function load(){
     for (var k in d){ if (o[k] === undefined) o[k] = d[k]; }
     if (!o.settings) o.settings = d.settings;
     if (!o.stats) o.stats = d.stats;
-    if (!o.passages || !o.passages.length) o.passages = d.passages;
     S = o;
   } catch(e){
     S = defaultState();
@@ -772,7 +1044,7 @@ $('#modal').addEventListener('click', function(e){
    ============================================================ */
 var CUR = 'today';
 var TITLES = {
-  today:'今日', words:'背词', reading:'精读', reader:'精读',
+  today:'今日', words:'背词', reading:'阅读', reader:'阅读',
   notebook:'本子', me:'我的', units:'词库管理', unitwords:'单元词表'
 };
 function go(view){
@@ -876,13 +1148,18 @@ function renderToday(){
     + '<div class="tile"><div class="n">' + S.notebook.length + '</div><div class="t">本子里的条目</div></div>'
     + '</div>';
 
+  var nxr = nextArticle();
   html += '<div class="card tap" id="goReading"><div class="between">'
-    + '<div><div class="bold">今天读一篇</div><div class="tiny muted">精读 + 长难句拆解，' + S.passages.length + ' 篇材料</div></div>'
+    + '<div class="grow"><div class="bold">' + (nxr ? '下一篇阅读 · ' + esc(nxr.a.title) : '文章全部读完了') + '</div>'
+    + '<div class="tiny muted">' + (nxr ? (nxr.a.tags.map(esc).join(' · ') + ' · ' + articleWC(nxr.a) + ' 词 · 第 ' + (nxr.idx+1) + '/' + ARTICLES.length + ' 篇') : '已读 ' + readCount() + ' 篇 · 累计 ' + wordsRead() + ' 词') + '</div></div>'
     + '<div style="font-size:20px;color:#c6ccd6">›</div></div></div>';
 
   $('#v-today').innerHTML = html;
   $('#goWords').onclick = function(){ go('words'); };
-  $('#goReading').onclick = function(){ go('reading'); };
+  $('#goReading').onclick = function(){
+    var n2 = nextArticle();
+    if (n2) openArticle(n2.a.id); else go('reading');
+  };
 }
 
 /* ============================================================
@@ -1303,52 +1580,36 @@ function openAddNote(){
 }
 
 /* ============================================================
-   10. 精读
+   10. 阅读（读完解锁下一篇 + 已读归档）
    ============================================================ */
-var CUR_PASSAGE = null;
+var CUR_ART = null;
 
-function renderReading(){
-  setHead(S.passages.length + ' 篇材料', '＋ 粘贴文章', openPastePassage);
-  var html = '';
-  html += '<div class="banner">点文中的划线词可以直接查意思。短文为自编，用于巩固本单元词汇；课本原文可以用右上角"粘贴文章"加进来。</div>';
-
-  var passages = S.passages.filter(function(p){ return p.type !== 'long'; });
-  var longs = S.passages.filter(function(p){ return p.type === 'long'; });
-
-  if (passages.length){
-    html += '<div class="list-sep">短文精读</div>';
-    passages.forEach(function(p){
-      html += pCard(p);
-    });
+function articleWC(a){
+  var n = 0;
+  for (var i=0;i<a.paragraphs.length;i++){
+    n += a.paragraphs[i].trim().split(/\s+/).filter(Boolean).length;
   }
-  if (longs.length){
-    html += '<div class="list-sep">长难句拆解</div>';
-    longs.forEach(function(p){
-      html += pCard(p);
-    });
-  }
-  if (!S.passages.length){
-    html += '<div class="empty">还没有材料。点右上角"＋ 粘贴文章"，把课本课文或卷子上的文章粘进来。</div>';
-  }
-
-  $('#v-reading').innerHTML = html;
-  $$('#v-reading [data-pid]').forEach(function(el){
-    el.onclick = function(){ openPassage(el.getAttribute('data-pid')); };
-  });
+  return n;
 }
-
-function pCard(p){
-  var n = (p.sents||[]).length;
-  return '<div class="card tap" data-pid="' + esc(p.id) + '">'
-    + '<div class="between"><div class="grow">'
-    + '<div class="bold">' + esc(p.title) + '</div>'
-    + '<div class="tiny muted" style="margin-top:2px">' + n + ' 句' + (p.unit ? ' · ' + esc(unitName(p.unit)) : '') + '</div>'
-    + '</div><div style="font-size:20px;color:#c6ccd6">›</div></div>'
-    + '</div>';
+function articleById(id){
+  for (var i=0;i<ARTICLES.length;i++) if (ARTICLES[i].id === id) return ARTICLES[i];
+  return null;
 }
-function unitName(id){
-  for (var i=0;i<S.units.length;i++) if (S.units[i].id === id) return S.units[i].name;
-  return '';
+function readCount(){
+  var n = 0;
+  for (var k in S.read){ if (S.read[k]) n++; }
+  return n;
+}
+function wordsRead(){
+  var n = 0;
+  for (var i=0;i<ARTICLES.length;i++) if (S.read[ARTICLES[i].id]) n += articleWC(ARTICLES[i]);
+  return n;
+}
+function nextArticle(){
+  for (var i=0;i<ARTICLES.length;i++){
+    if (!S.read[ARTICLES[i].id]) return { a:ARTICLES[i], idx:i };
+  }
+  return null;
 }
 
 function tokenize(text){
@@ -1359,43 +1620,128 @@ function tokenize(text){
   });
 }
 
-function openPassage(id){
-  var p = null;
-  for (var i=0;i<S.passages.length;i++) if (S.passages[i].id === id) p = S.passages[i];
-  if (!p) return;
-  CUR_PASSAGE = p;
-  var t = todayStr();
-  if (S.stats.days[t]) S.stats.days[t].reading = 1;
-  save();
+function renderReading(){
+  var rc = readCount(), tw = wordsRead();
+  setTitle('阅读');
+  setHead('已读 ' + rc + ' / ' + ARTICLES.length + ' 篇 · 累计 ' + tw + ' 词', null, null);
+
+  var html = '';
+  html += '<div class="tiles" style="margin-bottom:12px">'
+    + '<div class="tile"><div class="n">' + rc + '</div><div class="t">已读文章（篇）</div></div>'
+    + '<div class="tile"><div class="n">' + tw + '</div><div class="t">累计阅读（词）</div></div>'
+    + '</div>';
+
+  var nx = nextArticle();
+  if (nx){
+    var a = nx.a;
+    html += '<div class="card" style="background:linear-gradient(135deg,#eef4ff,#f7f9ff);border:1px solid #dbe7ff">'
+      + '<div class="tiny muted" style="margin-bottom:4px">下一篇 · 第 ' + (nx.idx+1) + ' / ' + ARTICLES.length + ' 篇</div>'
+      + '<div style="font-size:20px;font-weight:800;line-height:1.35">' + esc(a.title) + '</div>'
+      + '<div class="small muted" style="margin-top:2px">' + esc(a.zh||'') + '</div>'
+      + '<div class="tiny muted" style="margin-top:8px">' + a.tags.map(esc).join(' · ') + ' · ' + articleWC(a) + ' 词</div>'
+      + '<button class="btn block" id="bStartRead" style="margin-top:12px">开始阅读</button>'
+      + '</div>';
+  } else {
+    html += '<div class="card" style="text-align:center;padding:26px 18px">'
+      + '<div style="font-size:34px">📚</div>'
+      + '<div class="bold" style="margin-top:8px">全部 ' + ARTICLES.length + ' 篇都读完了</div>'
+      + '<div class="tiny muted" style="margin-top:4px">回到下面任意一篇重读，或者等文章库更新。</div>'
+      + '</div>';
+  }
+
+  html += '<div class="tiny muted" style="margin:2px 4px 12px">没有每日任务：读完一篇就解锁下一篇，隔几天再来也没关系。</div>';
+
+  var done = [];
+  for (var i=0;i<ARTICLES.length;i++) if (S.read[ARTICLES[i].id]) done.push({ a:ARTICLES[i], d:S.read[ARTICLES[i].id] });
+  done.sort(function(x,y){ return (y.d||'').localeCompare(x.d||''); });
+
+  html += '<div class="list-sep">已读归档（' + done.length + '）</div>';
+  if (!done.length){
+    html += '<div class="empty">还没有读完的文章。<br>读完第一篇，它就会收进这里，随时可以回看。</div>';
+  } else {
+    html += '<div class="card" style="padding:4px 16px">';
+    done.forEach(function(x){
+      html += '<div class="ni" data-art="' + esc(x.a.id) + '" style="cursor:pointer"><div class="between">'
+        + '<div class="grow">'
+        +   '<div class="h">' + esc(x.a.title) + '</div>'
+        +   '<div class="m">' + x.a.tags.map(esc).join(' · ') + ' · ' + articleWC(x.a) + ' 词 · ' + esc(x.d) + ' 读完</div>'
+        + '</div>'
+        + '<div style="font-size:18px;color:#c6ccd6">›</div>'
+        + '</div></div>';
+    });
+    html += '</div>';
+  }
+
+  $('#v-reading').innerHTML = html;
+
+  var bs = $('#bStartRead');
+  if (bs) bs.onclick = function(){ openArticle(nx.a.id); };
+  $$('#v-reading [data-art]').forEach(function(el){
+    el.onclick = function(){ openArticle(el.getAttribute('data-art')); };
+  });
+}
+
+function openArticle(id){
+  var a = articleById(id);
+  if (!a) return;
+  CUR_ART = a;
   go('reader');
 }
 
 function renderReader(){
-  var p = CUR_PASSAGE;
-  if (!p){ go('reading'); return; }
-  setHead(p.title, '‹ 返回', function(){ go('reading'); });
+  var a = CUR_ART;
+  if (!a){ go('reading'); return; }
+  setTitle('阅读');
+  setHead(a.tags.map(esc).join(' · ') + ' · ' + articleWC(a) + ' 词', '‹ 返回', function(){ go('reading'); });
 
-  var html = '';
-  if (p.note) html += '<div class="banner">' + esc(p.note) + '</div>';
-  html += '<div class="btn-row" style="margin-bottom:16px">'
-    + '<button class="btn sm ghost" id="tNote">显示/隐藏拆句提示</button>'
-    + '</div>';
+  var html = '<h2 style="font-size:22px;margin:6px 2px 2px;line-height:1.35">' + esc(a.title) + '</h2>'
+    + '<div class="small muted" style="margin:0 2px 14px">' + esc(a.zh||'') + '</div>';
+
   html += '<div class="card" style="padding:20px 18px">';
-  (p.sents||[]).forEach(function(x,i){
-    html += '<p class="sent">' + tokenize(x.s) + '</p>';
-    if (x.n) html += '<div class="snote" data-sn="' + i + '">' + esc(x.n) + '</div>';
-  });
+  for (var i=0;i<a.paragraphs.length;i++){
+    html += '<p class="sent">' + tokenize(a.paragraphs[i]) + '</p>';
+  }
   html += '</div>';
-  html += '<div class="card"><div class="tiny muted">方法：先自己读一遍，不要查词；第二遍点不会的词；第三遍看拆句提示，找出主谓宾。</div></div>';
+
+  if (a.gloss && a.gloss.length){
+    html += '<div class="card">'
+      + '<div class="bold" style="margin-bottom:2px">本文生词</div>'
+      + '<div class="tiny muted" style="margin-bottom:6px">点右边的 ＋ 收进本子</div>';
+    a.gloss.forEach(function(g,gi){
+      html += '<div class="wline"><div class="w1">' + esc(g.en) + '</div>'
+        + '<div class="w2">' + esc(g.cn) + '</div>'
+        + '<button class="btn mini ghost" data-gloss="' + gi + '">＋</button></div>';
+    });
+    html += '</div>';
+  }
+
+  if (a.think){
+    html += '<div class="card" style="background:#f0f4fb">'
+      + '<div class="bold" style="margin-bottom:4px">读完想一想</div>'
+      + '<div class="small" style="color:#41506a">' + esc(a.think) + '</div>'
+      + '</div>';
+  }
+
+  var done = S.read[a.id];
+  if (done){
+    html += '<div class="card" style="background:#e9f8f1;border:1px solid #bfe9d8">'
+      + '<div class="bold" style="color:#157a52">✓ 已读完 · ' + esc(done) + ' · 已归档</div>'
+      + '<div class="tiny muted" style="margin-top:4px">可以随时回来重读，点词查义的标注都在。</div>'
+      + '</div>';
+    var nx = nextArticle();
+    if (nx){
+      html += '<button class="btn block" id="bNextArt">下一篇：' + esc(nx.a.title) + '</button>';
+    } else {
+      html += '<button class="btn block" id="bBackList">全部读完了，回阅读页</button>';
+    }
+  } else {
+    html += '<button class="btn block green" id="bDoneRead">我读完了 ✓</button>'
+      + '<div class="tiny muted" style="text-align:center;margin-top:8px">读完后这一篇会收进“已读归档”，并解锁下一篇</div>';
+  }
+  html += '<div class="card" style="margin-top:12px"><div class="tiny muted">方法：第一遍不查词，先读懂大概；第二遍点不会的词；最后看一眼“读完想一想”。</div></div>';
 
   $('#v-reader').innerHTML = html;
 
-  var on = false;
-  $('#tNote').onclick = function(){
-    on = !on;
-    $$('#v-reader .snote').forEach(function(el){ el.classList.toggle('on', on); });
-    $('#tNote').textContent = on ? '隐藏拆句提示' : '显示拆句提示';
-  };
   $$('#v-reader .w').forEach(function(el){
     el.onclick = function(){
       var raw = el.getAttribute('data-hl');
@@ -1404,6 +1750,31 @@ function renderReader(){
       showWordPop(raw, hit);
     };
   });
+  $$('#v-reader [data-gloss]').forEach(function(el){
+    el.onclick = function(){ showGloss(a.gloss[+el.getAttribute('data-gloss')]); };
+  });
+  var bd = $('#bDoneRead');
+  if (bd) bd.onclick = function(){
+    if (!S.read[a.id]) S.read[a.id] = todayStr();
+    save(); renderReader(); toast('已读，已收进归档');
+  };
+  var bn = $('#bNextArt');
+  if (bn) bn.onclick = function(){ var n = nextArticle(); if (n) openArticle(n.a.id); };
+  var bl = $('#bBackList');
+  if (bl) bl.onclick = function(){ go('reading'); };
+}
+
+function showGloss(g){
+  var inNB = S.notebook.some(function(n){ return n.type==='word' && n.en === g.en; });
+  var html = '<h3 style="margin-bottom:14px">' + esc(g.en) + '</h3>'
+    + '<div style="font-size:19px;font-weight:600;margin-bottom:18px">' + esc(g.cn) + '</div>'
+    + '<div class="btn-row">'
+    + '<button class="btn ghost" id="gSpk">🔊 发音</button>'
+    + '<button class="btn" id="gAdd"' + (inNB?' disabled':'') + '>' + (inNB?'已在本子':'＋ 加入本子') + '</button>'
+    + '</div>';
+  openSheet(html);
+  $('#gSpk').onclick = function(){ speak(g.en); };
+  $('#gAdd').onclick = function(){ addNotebookWord({ en:g.en, pos:'', cn:g.cn }); closeSheet(); };
 }
 
 function showWordPop(raw, hit){
@@ -1420,36 +1791,6 @@ function showWordPop(raw, hit){
   $('#popAdd').onclick = function(){
     addNotebookWord({ en:hit.en, pos:hit.pos, cn:hit.cn });
     closeSheet();
-  };
-}
-
-function openPastePassage(){
-  var html = '<h3>粘贴一篇文章</h3>'
-    + '<div class="tiny muted" style="margin-bottom:12px;line-height:1.6">把课本课文、卷子上的阅读文章复制粘贴进来。程序会自动标出词库里出现过的词，点一下就能查意思。拆句提示需要你自己写（也鼓励你写，写出来才算真懂）。</div>'
-    + '<label class="fl">标题</label>'
-    + '<input id="pTitle" placeholder="如：必修一 Unit 3 Reading">'
-    + '<label class="fl">正文</label>'
-    + '<textarea id="pText" style="min-height:180px" placeholder="粘贴英文原文……"></textarea>'
-    + '<div class="btn-row" style="margin-top:6px">'
-    + '<button class="btn ghost" id="pCancel">取消</button>'
-    + '<button class="btn" id="pSave">保存</button>'
-    + '</div>';
-  openSheet(html);
-  $('#pCancel').onclick = closeSheet;
-  $('#pSave').onclick = function(){
-    var title = ($('#pTitle').value||'').trim() || ('粘贴文章 ' + (S.passages.length+1));
-    var text = ($('#pText').value||'').trim();
-    if (!text){ toast('正文不能为空'); return; }
-    // 按句号/问号/感叹号切句，保留标点
-    var parts = text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["'\)\]]?|[^.!?]+$/g) || [text];
-    var sents = parts.map(function(s){ return { s:s.trim(), n:'' }; }).filter(function(x){ return x.s; });
-    S.passages.unshift({
-      id: 'p' + Date.now(), type:'passage', unit:'',
-      title: title, note:'自己粘贴的文章。可以点词查义，拆句提示留空。',
-      sents: sents
-    });
-    save(); closeSheet(); renderReading();
-    toast('已加入，共 ' + sents.length + ' 句');
   };
 }
 
@@ -1514,7 +1855,7 @@ function renderMe(){
 
   html += '<details><summary>每天怎么用（三件事）</summary><div class="body">'
     + '<p><b>1. 背词两轮。</b>第 1 轮看英文写中文，第 2 轮看中文写英文。两轮都写对才算过关；写错会显示正确答案，看完再进下一题。</p>'
-    + '<p><b>2. 精读 15 分钟。</b>先整段读一遍不查词，第二遍点不会的词，第三遍看拆句提示找主谓宾。</p>'
+    + '<p><b>2. 读一篇。</b>「阅读」一次给一篇：读完点“我读完了”，下一篇自动解锁，读完的文章进“已读归档”可以随时回看。没有每日配额，隔几天再来也没关系。</p>'
     + '<p><b>3. 睡前看一眼本子。</b>生词本和错题本是给自己看的，不是给别人检查的。</p>'
     + '<p>今天没做完不要紧，明天打开会自动把该复习的排进来。别为了清空队列连着刷，间隔重复靠的是「隔天再见」。</p>'
     + '</div></details>';
@@ -1617,7 +1958,7 @@ function applyImport(txt){
     if (!data.notebook) data.notebook = [];
     if (!data.stats) data.stats = { days:{}, lastOpen:null };
     if (!data.settings) data.settings = { newPerDay:30 };
-    if (!data.passages || !data.passages.length) data.passages = JSON.parse(JSON.stringify(SEED_PASSAGES));
+    if (!data.read) data.read = {};
     S = data;
     save(); rebuildIndex(); SES = null;
     closeSheet(); go('today');
