@@ -1548,6 +1548,7 @@ function renderMe(){
     $('#rC').onclick = closeSheet;
     $('#rY').onclick = function(){
       S.srs = {}; S.notebook = []; S.stats = { days:{}, lastOpen:null };
+      S.session = null; SES = null; SUMMARY = null;
       save(); closeSheet(); renderMe(); toast('已清空');
     };
   };
