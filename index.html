@@ -152,6 +152,12 @@ details .body{font-size:14px;color:#41506a;line-height:1.75;margin-top:10px}
 details .body p{margin:0 0 8px}
 code{background:#eef1f6;padding:1px 5px;border-radius:5px;font-size:13px}
 .empty{text-align:center;color:#9aa3b0;font-size:14px;padding:40px 20px;line-height:1.8}
+.ansin{width:100%;font-size:20px;text-align:center;padding:14px 12px;border-radius:14px;border:1.5px solid #e3e8f0;background:#fbfcfe;margin-bottom:10px;outline:none}
+.ansin:focus{border-color:#2f6fed;background:#fff}
+.fb{border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.6}
+.fb.ok{background:#e9f8f1;color:#157a52;border:1px solid #bfe9d8}
+.fb.bad{background:#fdecea;color:#a5322b;border:1px solid #f6cdc9}
+.fb .ans{font-size:19px;font-weight:700}
 </style>
 </head>
 <body>
@@ -661,7 +667,8 @@ function defaultState(){
     passages: JSON.parse(JSON.stringify(SEED_PASSAGES)),
     settings: { newPerDay: 30 },
     stats: { days:{}, lastOpen:null },
-    seenIntro: false
+    seenIntro: false,
+    session: null
   };
 }
 
@@ -769,7 +776,7 @@ var TITLES = {
   notebook:'本子', me:'我的', units:'词库管理', unitwords:'单元词表'
 };
 function go(view){
-  if (view === 'words' && !SES) startSession(true);
+  if (view !== 'words') SUMMARY = null;
   CUR = view;
   $$('.view').forEach(function(v){ v.classList.remove('on'); });
   var el = $('#v-'+view);
@@ -843,6 +850,8 @@ function renderToday(){
 
   var pct = target ? Math.min(100, Math.round(ini/target*100)) : 0;
 
+  var sess = (S.session && S.session.day === t && S.session.queue && S.session.queue.length && S.session.idx < S.session.queue.length) ? S.session : null;
+
   var html = '';
   if (!storageOK){
     html += '<div class="banner err">当前浏览器不允许本地保存，进度在关闭页面后会丢失。请改用 Chrome / Edge / Firefox 打开本文件，并每次结束后点"我的 → 导出备份"。</div>';
@@ -855,11 +864,11 @@ function renderToday(){
     + '<div class="between"><div><div class="big">' + ini + ' / ' + target + '</div><div class="lbl">今天的新词</div></div>'
     + '<div style="text-align:right"><div class="big" style="font-size:24px;color:#e2554f">' + due + '</div><div class="lbl">待复习</div></div></div>'
     + '<div class="bar' + (pct>=100?' g':'') + '"><i style="width:' + pct + '%"></i></div>'
-    + '<div class="tiny muted" style="margin-top:8px">连续打卡 ' + streak() + ' 天 · 词库共 ' + allWords().length + ' 个词条</div>'
+    + '<div class="tiny muted" style="margin-top:8px">连续打卡 ' + streak() + ' 天 · 词库共 ' + allWords().length + ' 个词条 · 每词两轮默写</div>'
     + '</div>';
 
   html += '<div class="btn-row" style="margin-bottom:12px">'
-    + '<button class="btn green" id="goWords">' + (total ? '开始背词（'+total+'）' : '今日已完成') + '</button>'
+    + '<button class="btn green" id="goWords">' + (sess ? '继续背词（' + (sess.phase===1?'第 1 轮 · 英→中':'第 2 轮 · 中→英') + '）' : (total ? '开始背词（'+total+'）' : '今日已完成')) + '</button>'
     + '</div>';
 
   html += '<div class="tiles" style="margin-bottom:12px">'
@@ -877,11 +886,94 @@ function renderToday(){
 }
 
 /* ============================================================
-   8. 背词（间隔重复）
+   8. 背词（两轮默写）
+   第 1 轮：看英文 → 写中文
+   第 2 轮：看中文 → 写英文
+   两轮都写对才算过关；过关升一级，否则打回 0 级、今天重来。
    ============================================================ */
 var SES = null;
+var SUMMARY = null;
 
-function startSession(force){
+function wordByKey(key){
+  var all = allWords();
+  for (var i=0;i<all.length;i++){ if (all[i].key === key) return all[i]; }
+  return null;
+}
+
+/* ---------- 判分：英 → 中 ---------- */
+function normZh(s){
+  return String(s||'')
+    .replace(/[\s　]/g,'')
+    .replace(/[（(][^）)]*[）)]/g,'')
+    .replace(/……|…|\.\.\./g,'')
+    .replace(/[；;，,、。.．\/／「」"“”'‘’()（）]/g,'')
+    .toLowerCase();
+}
+function splitSenses(cn){
+  var out = [];
+  String(cn||'').split(/[；;，,]/).forEach(function(p){
+    var s = normZh(p);
+    if (s) out.push(s);
+  });
+  return out;
+}
+function gradeEnToZh(input, w){
+  var u = normZh(input);
+  if (!u) return false;
+  var senses = splitSenses(w.cn);
+  for (var i=0;i<senses.length;i++){
+    var s = senses[i];
+    if (!s) continue;
+    if (u === s) return true;
+    if (u.length >= 2 && s.indexOf(u) >= 0) return true;
+    if (s.length >= 2 && u.indexOf(s) >= 0) return true;
+  }
+  var full = normZh(w.cn);
+  if (full && u.length >= 2 && (full.indexOf(u) >= 0 || u.indexOf(full) >= 0)) return true;
+  return false;
+}
+
+/* ---------- 判分：中 → 英 ---------- */
+function normEn(s){
+  return String(s||'')
+    .toLowerCase()
+    .replace(/[’`]/g,"'")
+    .replace(/[.。,，!！?？:：;；"“”]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+var EN_ALT = {
+  'even if/though': ['even if','even though'],
+  'compare...with/to...': ['compare with','compare to']
+};
+function enVariants(en){
+  var seen = {}, out = [];
+  function add(x){
+    x = String(x||'').replace(/\s+/g,' ').trim();
+    if (x && !seen[x]){ seen[x] = 1; out.push(x); }
+  }
+  var base = normEn(en);
+  add(base);
+  add(base.replace(/\([^)]*\)/g,' '));
+  add(base.replace(/\b(sth|sb)\b/g,' '));
+  if (en && EN_ALT[en]){ EN_ALT[en].forEach(add); }
+  out.slice().forEach(function(x){ add(x.replace(/\s+/g,'')); });
+  return out;
+}
+function gradeZhToEn(input, w){
+  var u = normEn(input);
+  if (!u) return false;
+  var vs = enVariants(w.en);
+  var u2 = u.replace(/\s+/g,'');
+  for (var i=0;i<vs.length;i++){
+    if (u === vs[i]) return true;
+    if (u2 === vs[i].replace(/\s+/g,'')) return true;
+  }
+  return false;
+}
+
+/* ---------- 会话 ---------- */
+function startSession(onlyDue){
   var t = todayStr();
   var all = allWords();
   var due = all.filter(function(w){
@@ -890,123 +982,217 @@ function startSession(force){
   });
   if (due.length > 120) due = due.slice(0,120);
   var budget = Math.max(0, S.settings.newPerDay - introToday());
-  var fresh = all.filter(function(w){ return !S.srs[w.key]; }).slice(0, budget);
+  var fresh = onlyDue ? [] : all.filter(function(w){ return !S.srs[w.key]; }).slice(0, budget);
 
-  var q = [];
-  due.forEach(function(w){ q.push({ w:w, isNew:false }); });
-  fresh.forEach(function(w){ q.push({ w:w, isNew:true }); });
+  var q = due.map(function(w){ return w.key; }).concat(fresh.map(function(w){ return w.key; }));
 
-  SES = { q:q, i:0, revealed:false, requeued:{}, right:0, wrong:0, done:0 };
-  if (!S.seenIntro){ S.seenIntro = true; }
-  if (force) save();
+  SUMMARY = null;
+  if (!q.length){ S.session = null; SES = null; save(); return; }
+  S.session = { day:t, phase:1, queue:q, idx:0, p1:{}, p2:{}, pending:null };
+  SES = S.session;
+  S.seenIntro = true;
+  save();
 }
 
 function renderWords(){
-  if (!SES) startSession(true);
-  if (SES.i >= SES.q.length){ renderWordsDone(); return; }
+  if (SUMMARY){ renderSummary(); return; }
+  var t = todayStr();
+  if (!S.session || S.session.day !== t){ startSession(); }
+  SES = S.session;
+  if (!SES || !SES.queue.length){ renderNothingToDo(); return; }
+  if (SES.idx >= SES.queue.length){
+    if (SES.phase === 1){ renderRound1Done(); return; }
+    finishSession(); renderSummary(); return;
+  }
+  renderCard();
+}
 
-  setHead('今天 · ' + (SES.i+1) + ' / ' + SES.q.length, null, null);
+function renderCard(){
+  var w = wordByKey(SES.queue[SES.idx]);
+  if (!w){ SES.idx++; save(); renderWords(); return; }
+  var total = SES.queue.length;
+  var ph1 = SES.phase === 1;
+  var pend = SES.pending;
 
-  var item = SES.q[SES.i];
-  var w = item.w;
-  var badge = item.isNew ? '<div class="badge new">新词</div>'
-            : (item.again ? '<div class="badge again">再认一次</div>'
-            : '<div class="badge">复习</div>');
+  setHead((ph1 ? '第 1 轮 · 英→中' : '第 2 轮 · 中→英') + ' · ' + (SES.idx+1) + ' / ' + total, null, null);
 
-  var html = '';
-  html += '<div style="display:flex;gap:14px;margin-bottom:10px">'
-    + '<button class="btn sm ghost" id="bEnd">✕ 结束</button>'
+  var html = '<div style="margin-bottom:10px">'
+    + '<button class="btn sm ghost" id="bEnd">✕ 先停一下</button>'
     + '</div>';
 
-  html += '<div class="wcard' + (SES.revealed?' rev':'') + '" id="wcard">'
-    + badge
-    + '<button class="spk" id="spk" title="发音">🔊</button>'
-    + '<div class="en">' + esc(w.en) + '</div>'
-    + '<div class="hint">先在心里想意思，再点下面按钮</div>'
-    + '<div class="ans">'
-    +   (w.pos ? '<div class="pos">' + esc(w.pos) + '</div>' : '')
-    +   '<div class="cn">' + esc(w.cn) + '</div>'
-    + '</div>'
-    + '<button class="notebtn" id="addNote">＋ 加入本子</button>'
-    + '</div>';
+  html += '<div class="wcard" id="wcard">'
+    + (ph1 ? '<div class="badge new">看英文 · 写中文</div>' : '<div class="badge new">看中文 · 写英文</div>');
 
-  if (SES.revealed){
-    html += '<div class="btn-row" style="margin-top:14px">'
-      + '<button class="btn red" id="bWrong">没想起来</button>'
-      + '<button class="btn green" id="bRight">想起来了</button>'
-      + '</div>';
+  if (ph1){
+    html += '<div class="en">' + esc(w.en) + '</div>'
+      + '<div class="hint">写出它的中文意思</div>';
   } else {
-    html += '<button class="btn block" id="bShow" style="margin-top:14px">显示答案</button>';
+    html += '<div class="en" style="font-size:26px;line-height:1.55">' + esc(w.cn) + '</div>'
+      + '<div class="hint">写出对应的英文' + (w.pos ? '（' + esc(w.pos) + '）' : '') + '</div>';
+  }
+  if (ph1 && w.pos) html += '<div class="tiny muted" style="margin-top:10px">' + esc(w.pos) + '</div>';
+  html += '</div>';
+
+  if (!pend){
+    html += '<input class="ansin" id="ansIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" '
+      + (ph1 ? 'lang="zh-CN" placeholder="输入中文意思"' : 'lang="en" placeholder="输入英文单词"')
+      + ' style="margin-top:14px">';
+    html += '<div class="btn-row">'
+      + '<button class="btn ghost" id="bSkip">不会，看答案</button>'
+      + '<button class="btn" id="bSubmit">提交</button>'
+      + '</div>';
+    html += '<div class="tiny muted" style="margin-top:10px;text-align:center">写错不要紧，看完答案再进下一题</div>';
+  } else {
+    if (pend.ok){
+      html += '<div class="fb ok" style="margin-top:14px">✓ 写对了：' + esc(ph1 ? w.cn : w.en) + '</div>';
+      html += '<button class="btn block" id="bNext">下一题</button>';
+    } else {
+      html += '<div class="fb bad" style="margin-top:14px">'
+        + '<div>✗ 没写对' + (pend.val ? '（你写的是「' + esc(pend.val) + '」）' : '') + '</div>'
+        + '<div class="ans" style="margin-top:6px">正确答案：' + esc(ph1 ? w.cn : w.en) + '</div>'
+        + (ph1 && w.pos ? '<div class="tiny" style="margin-top:4px">' + esc(w.pos) + '</div>' : '')
+        + '</div>';
+      html += '<div class="btn-row">'
+        + '<button class="btn ghost" id="bFair">其实写对了</button>'
+        + '<button class="btn" id="bNext">下一题</button>'
+        + '</div>';
+    }
   }
 
   $('#v-words').innerHTML = html;
 
-  $('#bEnd').onclick = function(){
-    SES = null; go('today');
-  };
-  $('#spk').onclick = function(e){ e.stopPropagation(); speak(w.en); };
-  $('#addNote').onclick = function(e){ e.stopPropagation(); addNotebookWord(w); };
-  $('#wcard').onclick = function(){
-    if (!SES.revealed){ SES.revealed = true; renderWords(); }
-  };
-  var bs = $('#bShow');
-  if (bs) bs.onclick = function(){ SES.revealed = true; renderWords(); };
-  var br = $('#bRight'); if (br) br.onclick = function(){ answer(true); };
-  var bw = $('#bWrong'); if (bw) bw.onclick = function(){ answer(false); };
+  $('#bEnd').onclick = function(){ go('today'); };
+
+  if (!pend){
+    var inp = $('#ansIn');
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); submitAnswer(inp.value); }
+    });
+    $('#bSubmit').onclick = function(){ submitAnswer(inp.value); };
+    $('#bSkip').onclick = function(){ submitAnswer(''); };
+    inp.focus();
+  } else {
+    $('#bNext').onclick = nextCard;
+    var bf = $('#bFair'); if (bf) bf.onclick = overrideOk;
+  }
 }
 
-function answer(known){
-  var item = SES.q[SES.i];
-  var w = item.w;
-  var t = todayStr();
-  var r = S.srs[w.key];
-  var isNewWord = !r;
-  if (!r) r = { s:0, d:t, intro:t, w:0, r:0 };
-
-  if (known){
-    r.s = Math.min(MAX_STAGE, (r.s||0) + 1);
-    r.d = addDays(t, INTERVALS[r.s]);
-    r.r = (r.r||0) + 1;
-    SES.right++;
-  } else {
-    r.s = 0;
-    r.d = t;
-    r.w = (r.w||0) + 1;
-    SES.wrong++;
-    if (!SES.requeued[w.key]){
-      SES.requeued[w.key] = 1;
-      SES.q.push({ w:w, isNew:false, again:true });
-    }
-  }
-  if (isNewWord) r.intro = t;
-  S.srs[w.key] = r;
-
-  SES.i++;
-  SES.revealed = false;
-  SES.done++;
+function submitAnswer(val){
+  var key = SES.queue[SES.idx];
+  var w = wordByKey(key);
+  if (!w){ SES.idx++; save(); renderWords(); return; }
+  var ok = SES.phase === 1 ? gradeEnToZh(val, w) : gradeZhToEn(val, w);
+  var rec = SES.phase === 1 ? SES.p1 : SES.p2;
+  rec[key] = ok ? 'ok' : 'bad';
+  SES.pending = { ok:ok, val:String(val||'') };
+  save();
+  renderWords();
+}
+function nextCard(){
+  SES.pending = null;
+  SES.idx++;
+  save();
+  renderWords();
+}
+function overrideOk(){
+  if (!SES.pending || SES.pending.ok) return;
+  var key = SES.queue[SES.idx];
+  (SES.phase === 1 ? SES.p1 : SES.p2)[key] = 'ok';
+  SES.pending.ok = true;
   save();
   renderWords();
 }
 
-function renderWordsDone(){
-  setHead('今天 · 完成', null, null);
-  var total = SES.right + SES.wrong;
-  var acc = total ? Math.round(SES.right/total*100) : 0;
-  var html = '<div class="card" style="text-align:center;padding:30px 18px">'
-    + '<div style="font-size:40px;line-height:1">🎯</div>'
-    + '<div style="font-size:20px;font-weight:700;margin-top:10px">今天背完了</div>'
-    + '<div class="muted small" style="margin-top:6px">'
-    +   SES.q.length + ' 张卡片 · 记住 ' + SES.right + ' · 忘掉 ' + SES.wrong + ' · 准确率 ' + acc + '%'
+function renderRound1Done(){
+  setHead('第 1 轮完成', null, null);
+  var n = SES.queue.length, ok = 0;
+  for (var i=0;i<n;i++){ if (SES.p1[SES.queue[i]] === 'ok') ok++; }
+  var html = '<div class="card" style="text-align:center;padding:28px 18px">'
+    + '<div style="font-size:38px;line-height:1">📝</div>'
+    + '<div style="font-size:20px;font-weight:700;margin-top:10px">第 1 轮完成</div>'
+    + '<div class="muted small" style="margin-top:6px">英→中：写对 ' + ok + ' / ' + n + '</div>'
     + '</div>'
-    + '</div>'
-    + '<div class="btn-row">'
-    + '<button class="btn ghost" id="bAgain">再来一轮</button>'
-    + '<button class="btn" id="bHome">回今日</button>'
-    + '</div>'
-    + '<div class="card" style="margin-top:12px"><div class="tiny muted">忘记的词已经排进今天的复习，明天还会再出现。现在可以去"精读"读一篇。</div></div>';
+    + '<div class="card" style="font-size:14px;color:#41506a">接下来第 2 轮：<b>看中文，默写英文</b>。同样是 ' + n + ' 个词。两轮都写对才算过关。</div>'
+    + '<button class="btn block" id="bRound2">开始第 2 轮 · 中→英</button>'
+    + '<button class="btn block ghost" id="bStop1" style="margin-top:10px">先回去，稍后继续</button>';
   $('#v-words').innerHTML = html;
-  $('#bAgain').onclick = function(){ SES = null; startSession(true); renderWords(); };
-  $('#bHome').onclick = function(){ SES = null; go('today'); };
+  $('#bRound2').onclick = function(){ SES.phase = 2; SES.idx = 0; SES.pending = null; save(); renderWords(); };
+  $('#bStop1').onclick = function(){ go('today'); };
+}
+
+function finishSession(){
+  var t = todayStr();
+  var q = SES.queue.slice();
+  var n = q.length, ok1 = 0, ok2 = 0, both = 0, wrong = [];
+  for (var i=0;i<n;i++){
+    var key = q[i];
+    var a = SES.p1[key] === 'ok', b = SES.p2[key] === 'ok';
+    if (a) ok1++;
+    if (b) ok2++;
+    var r = S.srs[key];
+    if (!r) r = { s:0, d:t, intro:t, w:0, r:0 };
+    if (a && b){
+      both++;
+      r.s = Math.min(MAX_STAGE, (r.s||0) + 1);
+      r.d = addDays(t, INTERVALS[r.s]);
+      r.r = (r.r||0) + 1;
+    } else {
+      wrong.push(key);
+      r.s = 0;
+      r.d = t;
+      r.w = (r.w||0) + 1;
+    }
+    if (!r.intro) r.intro = t;
+    S.srs[key] = r;
+  }
+  SUMMARY = { n:n, ok1:ok1, ok2:ok2, both:both, wrong:wrong };
+  S.session = null; SES = null;
+  save();
+}
+
+function renderSummary(){
+  var sm = SUMMARY;
+  setHead('今天 · 背词完成', null, null);
+  var html = '<div class="card" style="text-align:center;padding:26px 18px">'
+    + '<div style="font-size:38px;line-height:1">🎯</div>'
+    + '<div style="font-size:20px;font-weight:700;margin-top:10px">两轮都过完了</div>'
+    + '<div class="muted small" style="margin-top:6px">' + sm.n + ' 个词</div>'
+    + '</div>';
+  html += '<div class="tiles" style="margin-bottom:12px">'
+    + '<div class="tile"><div class="n">' + sm.ok1 + '</div><div class="t">第 1 轮 英→中 写对</div></div>'
+    + '<div class="tile"><div class="n">' + sm.ok2 + '</div><div class="t">第 2 轮 中→英 写对</div></div>'
+    + '</div>';
+  html += '<div class="card"><div class="bold">两轮全对 ' + sm.both + ' 个</div>'
+    + '<div class="tiny muted" style="margin-top:4px">这些词已经按间隔排好下一次复习。</div></div>';
+  if (sm.wrong.length){
+    html += '<div class="card"><div class="bold" style="color:#e2554f">没全对 ' + sm.wrong.length + ' 个</div>'
+      + '<div class="tiny muted" style="margin-top:4px">已经打回 0 级、排进今天的复习。可以现在重练，也可以明天再来。</div></div>';
+    html += '<button class="btn block" id="bRetry">重练这 ' + sm.wrong.length + ' 个词</button>';
+  }
+  html += '<button class="btn block ghost" id="bHome" style="margin-top:10px">回今日</button>';
+  $('#v-words').innerHTML = html;
+
+  if (sm.wrong.length){
+    $('#bRetry').onclick = function(){
+      SUMMARY = null;
+      startSession(true);
+      renderWords();
+    };
+  }
+  $('#bHome').onclick = function(){ go('today'); };
+}
+
+function renderNothingToDo(){
+  setHead('今天 · 没有任务', null, null);
+  var html = '<div class="card" style="text-align:center;padding:30px 18px">'
+    + '<div style="font-size:38px">✅</div>'
+    + '<div style="font-size:19px;font-weight:700;margin-top:10px">今天没有要背的词</div>'
+    + '<div class="muted small" style="margin-top:6px">新词配额已经用完，也没有到期的复习。明天再来。</div>'
+    + '</div>'
+    + '<button class="btn block" id="bHome2">回今日</button>'
+    + '<div class="card" style="margin-top:12px"><div class="tiny muted">想多背的话，去「我的 → 每天背多少」把数量调大。</div></div>';
+  $('#v-words').innerHTML = html;
+  $('#bHome2').onclick = function(){ go('today'); };
 }
 
 function speak(text){
@@ -1293,14 +1479,25 @@ function renderMe(){
     + '</div>'
     + '</div>';
 
+  var learnedN = Object.keys(S.srs).length;
+  var freshN = Math.max(0, allWords().length - learnedN);
+  var estDays = Math.ceil(freshN / Math.max(1, S.settings.newPerDay));
   html += '<div class="card">'
-    + '<div class="bold" style="margin-bottom:10px">设置</div>'
-    + '<div class="between" style="margin-bottom:10px"><div class="small">每天新词</div>'
-    + '<div style="display:flex;gap:6px">'
-    + [20,30,50].map(function(n){
+    + '<div class="bold" style="margin-bottom:10px">每天背多少</div>'
+    + '<div class="between" style="margin-bottom:8px">'
+    + '<div class="small">每天新词（1–300）</div>'
+    + '<div style="display:flex;gap:8px;align-items:center">'
+    + '<input id="npdIn" type="number" inputmode="numeric" min="1" max="300" value="' + S.settings.newPerDay + '" style="width:92px;margin:0;text-align:center">'
+    + '<button class="btn sm" id="npdSave">保存</button>'
+    + '</div></div>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+    + [10,20,30,50,100].map(function(n){
         return '<button class="btn mini ' + (S.settings.newPerDay===n?'':'ghost') + '" data-npd="' + n + '">' + n + '</button>';
       }).join('')
-    + '</div></div>'
+    + '</div>'
+    + '<div class="tiny muted">还剩 ' + freshN + ' 个新词没学，按现在设置约 ' + estDays + ' 天过完第一轮。新词按这个数算，到期复习另算。</div>'
+    + '</div>';
+  html += '<div class="card">'
     + '<div class="between"><div class="small">清空所有学习进度</div>'
     + '<button class="btn mini ghost" id="bReset" style="color:#e2554f">重置</button></div>'
     + '</div>';
@@ -1316,7 +1513,7 @@ function renderMe(){
     + '</div></details>';
 
   html += '<details><summary>每天怎么用（三件事）</summary><div class="body">'
-    + '<p><b>1. 背词 10 分钟。</b>看英文先想意思，想不出来点「没想起来」。不要抄单词，不要写拼写，只要看到认识。</p>'
+    + '<p><b>1. 背词两轮。</b>第 1 轮看英文写中文，第 2 轮看中文写英文。两轮都写对才算过关；写错会显示正确答案，看完再进下一题。</p>'
     + '<p><b>2. 精读 15 分钟。</b>先整段读一遍不查词，第二遍点不会的词，第三遍看拆句提示找主谓宾。</p>'
     + '<p><b>3. 睡前看一眼本子。</b>生词本和错题本是给自己看的，不是给别人检查的。</p>'
     + '<p>今天没做完不要紧，明天打开会自动把该复习的排进来。别为了清空队列连着刷，间隔重复靠的是「隔天再见」。</p>'
@@ -1326,9 +1523,20 @@ function renderMe(){
 
   $('#v-me').innerHTML = html;
 
+  function applyNpd(v){
+    v = parseInt(v, 10);
+    if (!(v >= 1 && v <= 300)){ toast('请输入 1 到 300 之间的整数'); return; }
+    S.settings.newPerDay = v; save(); renderMe();
+    toast('每天新词设为 ' + v + ' 个');
+  }
   $$('#v-me [data-npd]').forEach(function(b){
-    b.onclick = function(){ S.settings.newPerDay = +b.getAttribute('data-npd'); save(); renderMe(); toast('每天新词设为 ' + S.settings.newPerDay); };
+    b.onclick = function(){ applyNpd(b.getAttribute('data-npd')); };
   });
+  var npdIn = $('#npdIn');
+  if (npdIn){
+    $('#npdSave').onclick = function(){ applyNpd(npdIn.value); };
+    npdIn.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing) applyNpd(npdIn.value); });
+  }
   $('#goUnits').onclick = function(){ go('units'); };
   $('#bExp').onclick = exportFile;
   $('#bCopy').onclick = copyExport;
